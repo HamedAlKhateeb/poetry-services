@@ -1,0 +1,8 @@
+# marketing files stay local (not deployed to GitHub Pages)
+marketing/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

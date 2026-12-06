@@ -1305,6 +1305,7 @@ section[id] { scroll-margin-top: 96px; }
   font-size: 2rem;
   line-height: 1;
 }
+.poems-links__num--word { font-size: 1.35rem; font-weight: 700; white-space: nowrap; }
 .poems-links a > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; }
 .poems-links strong { font-family: var(--font-ui); font-size: 13.5px; font-weight: 800; }
 .poems-links small { color: var(--muted); font-family: var(--font-ui); font-size: 10.5px; }
