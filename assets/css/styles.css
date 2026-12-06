@@ -1531,6 +1531,7 @@ section[id] { scroll-margin-top: 96px; }
 .faq-item summary:hover { color: var(--olive); }
 .faq-item__body { padding: 0 4px 18px; color: var(--muted); font-size: .92rem; line-height: 1.9; }
 .faq-item__body p { margin: 0; }
+.faq-item__body strong { color: var(--ink); font-weight: 800; }
 
 /* ---------- order ---------- */
 .order { padding-top: 70px; }
