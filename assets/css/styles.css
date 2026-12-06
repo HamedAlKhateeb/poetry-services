@@ -1045,6 +1045,29 @@ section[id] { scroll-margin-top: 96px; }
 .size-grid input:focus-visible + label,
 .delivery-grid input:focus-visible + label { outline: 3px solid var(--gold-2); outline-offset: 3px; }
 .calc-submit { width: 100%; margin-top: 4px; }
+.calc-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 10px 0 0;
+  color: color-mix(in srgb, var(--panel-ink) 70%, transparent);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.calc-note span {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1b1a16;
+  font-size: 9px;
+  font-weight: 900;
+}
 
 /* receipt */
 .receipt {
