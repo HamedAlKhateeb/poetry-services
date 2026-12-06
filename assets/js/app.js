@@ -197,12 +197,18 @@
   const orderName = $("#order-name");
   const orderChannel = $("#order-channel");
   const orderHandle = $("#order-handle");
+  const orderPhone = $("#order-phone");
   const orderDeadline = $("#order-deadline");
   const orderDetails = $("#order-details");
   const orderResult = $("#order-result");
   const orderText = $("#order-text");
   const copyOrderBtn = $("#copy-order");
+  const sendWhatsApp = $("#send-whatsapp");
+  const sendEmail = $("#send-email");
+  const sendGmail = $("#send-gmail");
   const orderCard = $(".order-card");
+  const ORDER_EMAIL = "hsmefh@gmail.com";
+  const ORDER_WHATSAPP = "201005140086";
 
   if (orderDeadline) {
     const today = new Date();
@@ -219,6 +225,13 @@
     field.setAttribute("aria-invalid", message ? "true" : "false");
   }
 
+  function normalizePhone(value) {
+    return value
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/[\s\-()]/g, "");
+  }
+
   function buildOrderText() {
     const service = orderService ? orderService.value : "";
     const size = orderSize ? orderSize.value : "5";
@@ -227,13 +240,17 @@
     const deadline = orderDeadline && orderDeadline.value
       ? new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" }).format(new Date(orderDeadline.value + "T12:00:00"))
       : "غير محدد";
+    const phone = orderPhone ? normalizePhone(orderPhone.value.trim()) : "";
 
     const lines = [
       "✦ طلب قصيدة جديدة — حامد الخطيب ✦",
       "",
       "الاسم: " + (orderName ? orderName.value.trim() : ""),
       "وسيلة التواصل: " + (orderChannel ? orderChannel.value : ""),
-      "المعرّف أو الرابط: " + (orderHandle ? orderHandle.value.trim() : ""),
+      "المعرّف أو الرابط: " + (orderHandle ? orderHandle.value.trim() : "")
+    ];
+    if (phone) lines.push("رقم الجوال: " + phone);
+    lines.push(
       "الخدمة: " + service,
       "حجم القصيدة: " + (sizeLabels[size] || size),
       "التسليم: " + deliveryLabel(urgent),
@@ -246,7 +263,7 @@
       "",
       "—",
       "أُرسلت هذه الرسالة من موقع حامد الخطيب."
-    ];
+    );
     return lines.join("\n");
   }
 
@@ -269,6 +286,16 @@
       }
     });
 
+    if (orderPhone) {
+      const rawPhone = orderPhone.value.trim();
+      if (rawPhone && !/^\+?\d{7,15}$/.test(normalizePhone(rawPhone))) {
+        setFieldError(orderPhone, "أدخل رقمًا صحيحًا أو اتركه فارغًا.");
+        if (!firstInvalid) firstInvalid = orderPhone;
+      } else {
+        setFieldError(orderPhone, "");
+      }
+    }
+
     if (firstInvalid) {
       firstInvalid.focus({ preventScroll: false });
       showToast("أكمل الحقول المطلوبة أولًا.");
@@ -277,8 +304,19 @@
     return true;
   }
 
+  function syncOrderLinks() {
+    if (!orderText) return;
+    const text = orderText.value;
+    const subject = "طلب قصيدة جديدة — " + (orderName ? orderName.value.trim() : "");
+    const encodedSubject = encodeURIComponent(subject);
+    const encodedBody = encodeURIComponent(text);
+    if (sendEmail) sendEmail.href = "mailto:" + ORDER_EMAIL + "?subject=" + encodedSubject + "&body=" + encodedBody;
+    if (sendGmail) sendGmail.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(ORDER_EMAIL) + "&su=" + encodedSubject + "&body=" + encodedBody;
+    if (sendWhatsApp) sendWhatsApp.href = "https://wa.me/" + ORDER_WHATSAPP + "?text=" + encodedBody;
+  }
+
   if (orderForm) {
-    [orderName, orderHandle, orderDetails].forEach((field) => {
+    [orderName, orderHandle, orderPhone, orderDetails].forEach((field) => {
       if (!field) return;
       field.addEventListener("input", () => setFieldError(field, ""));
     });
@@ -288,6 +326,7 @@
       if (!validateOrder()) return;
 
       if (orderText) orderText.value = buildOrderText();
+      syncOrderLinks();
       if (orderResult) {
         orderResult.hidden = false;
         orderResult.scrollIntoView({ behavior: "smooth", block: "center" });
