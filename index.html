@@ -361,9 +361,24 @@
               <a class="card-link" href="#order" data-pick="أفراح الشفاء">اطلب <span>←</span></a>
             </div>
           </article>
+
+          <article class="service-card service-card--custom reveal" data-service="أخرى" data-base="0">
+            <div class="service-card__top">
+              <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg>
+              </span>
+              <span class="ribbon">على مقاسك</span>
+            </div>
+            <h3>خدمة أخرى</h3>
+            <p>عندك مناسبة مختلفة أو فكرة خاصة؟ صف لي ما تريد، وسأقترح الصيغة والسعر والموعد بعد قراءة الوصف.</p>
+            <div class="service-card__foot">
+              <div class="price price--custom"><span class="price__label">السعر</span><span class="price__now">حسب الطلب</span></div>
+              <a class="card-link" href="#order" data-pick="أخرى">صف طلبك <span>←</span></a>
+            </div>
+          </article>
         </div>
 
-        <p class="services-note">* السعر الأساسي لخمسة أبيات. الحجم الأكبر يُحسب تلقائيًا في حاسبة السعر أدناه.</p>
+        <p class="services-note">* السعر الأساسي لخمسة أبيات. الحجم الأكبر يُحسب تلقائيًا في حاسبة السعر أدناه. الخدمة الأخرى تُسعَّر بعد قراءة الوصف.</p>
       </div>
     </section>
 
@@ -396,6 +411,7 @@
                 <option value="شكر وثناء" data-base="70">شكر وثناء</option>
                 <option value="عزاء ومواساة" data-base="90">عزاء ومواساة</option>
                 <option value="أفراح الشفاء" data-base="90">أفراح الشفاء</option>
+                <option value="أخرى" data-base="0" data-custom="true">خدمة أخرى — يرجى الوصف</option>
               </select>
             </div>
 
@@ -432,14 +448,14 @@
               <span class="receipt__brand">فاتورة تقديرية</span>
               <span class="receipt__no">#HK-2026</span>
             </div>
-            <div class="receipt__row"><span>الخدمة</span><strong id="receipt-service">عقد قران</strong></div>
+            <div class="receipt__row"><span>الخدمة</span><strong id="receipt-service">تهاني مواليد</strong></div>
             <div class="receipt__row"><span>الحجم</span><strong id="receipt-size">٥ أبيات</strong></div>
             <div class="receipt__row"><span>التسليم</span><strong id="receipt-delivery">عادي · ٤ – ٦ أيام</strong></div>
-            <div class="receipt__row receipt__row--muted"><span>السعر قبل الخصم</span><span id="receipt-was">250 ر.س</span></div>
-            <div class="receipt__row receipt__row--save"><span>توفيرك</span><span id="receipt-save">50 ر.س</span></div>
-            <div class="receipt__total"><span>الإجمالي بعد الخصم</span><strong id="receipt-total">200 <small>ر.س</small></strong></div>
+            <div class="receipt__row receipt__row--muted"><span>السعر قبل الخصم</span><span id="receipt-was">150 ر.س</span></div>
+            <div class="receipt__row receipt__row--save"><span>توفيرك</span><span id="receipt-save">30 ر.س</span></div>
+            <div class="receipt__total"><span>الإجمالي بعد الخصم</span><strong id="receipt-total">120 <small>ر.س</small></strong></div>
             <div class="receipt__barcode" aria-hidden="true"></div>
-            <p class="receipt__note">السعر تقديري ويُثبَّت بعد الاتفاق على التفاصيل. الخصم ٢٠٪ مطبَّق بالفعل، ويشمل الطلب تعديلًا أول مجانيًا للأفكار فقط؛ الوزن والقافية لا يُعدَّلان.</p>
+            <p class="receipt__note" id="receipt-note">السعر تقديري ويُثبَّت بعد الاتفاق على التفاصيل. الخصم ٢٠٪ مطبَّق بالفعل، ويشمل الطلب تعديلًا أول مجانيًا للأفكار فقط؛ الوزن والقافية لا يُعدَّلان.</p>
             <span class="receipt__stamp">خصم<br><strong>٢٠٪</strong></span>
           </aside>
         </div>
@@ -577,13 +593,17 @@
           <span class="section-num">٠٦</span>
           <p class="section-kicker">قبل الطلب</p>
           <h2 id="faq-title">أسئلةٌ قد تخطر ببالك</h2>
-          <p>إن لم تجد سؤالك هنا، أرسل لي رسالة خاصة على إحدى المنصات، وسأجيبك قبل أن تطلب.</p>
+          <p>إن لم تجد سؤالك هنا، أرسل لي رسالة على واتساب أو إيميل، أو عبر إحدى المنصات، وسأجيبك قبل أن تطلب.</p>
           <a class="text-link" href="#order">اذهب إلى نموذج الطلب <span>←</span></a>
         </div>
         <div class="faq__list reveal">
           <details class="faq-item">
             <summary>كيف أطلب قصيدة؟</summary>
-            <div class="faq-item__body"><p>اختر الخدمة والحجم من الحاسبة، ثم أضف الطلب إلى النموذج وأرسل التفاصيل. يمكنك أيضًا مراسلتي مباشرة على إكس أو لينكدإن أو فيسبوك.</p></div>
+            <div class="faq-item__body"><p>اختر الخدمة والحجم من الحاسبة، ثم أضف الطلب إلى النموذج وأرسله. بعد التجهيز تختار: واتساب أو إيميل أو رسالة خاصة. ويمكنك أيضًا مراسلتي مباشرة على إكس أو لينكدإن أو فيسبوك.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>خدمتي غير موجودة في القائمة، ماذا أفعل؟</summary>
+            <div class="faq-item__body"><p>اختر «خدمة أخرى — يرجى الوصف» في الحاسبة أو نموذج الطلب، واكتب ما تريده بدقة. سأقرأ الوصف وأرد عليك بالسعر والموعد خلال ٢٤ ساعة، ويُطبَّق خصم ٢٠٪ على السعر المتفق عليه.</p></div>
           </details>
           <details class="faq-item">
             <summary>كم تستغرق القصيدة؟</summary>
@@ -644,6 +664,8 @@
               <div class="field">
                 <label for="order-channel">وسيلة التواصل <span>*</span></label>
                 <select id="order-channel" name="channel" required>
+                  <option value="واتساب">واتساب</option>
+                  <option value="إيميل">إيميل</option>
                   <option value="إكس (X)">إكس (X)</option>
                   <option value="لينكدإن">لينكدإن</option>
                   <option value="فيسبوك">فيسبوك</option>
@@ -651,8 +673,9 @@
               </div>
             </div>
             <div class="field">
-              <label for="order-handle">معرّفك أو رابط حسابك <span>*</span></label>
-              <input type="text" id="order-handle" name="handle" placeholder="@username أو رابط الحساب" required>
+              <label for="order-handle">معرّفك أو رابط حسابك <small>(اختياري)</small></label>
+              <input type="text" id="order-handle" name="handle" placeholder="@username أو رابط الحساب أو رقمك">
+              <p class="field__hint">اختياري — نرد على نفس وسيلة الإرسال.</p>
               <p class="field__error" data-error-for="order-handle"></p>
             </div>
             <div class="order-form__row">
@@ -660,7 +683,7 @@
                 <label for="order-service">الخدمة <span>*</span></label>
                 <select id="order-service" name="service" required>
                   <option value="تهاني مواليد">تهاني مواليد</option>
-                  <option value="عقد قران" selected>عقد قران</option>
+                  <option value="عقد قران">عقد قران</option>
                   <option value="زفات">زفات</option>
                   <option value="ختم القرآن">ختم القرآن</option>
                   <option value="حفلات التخرج">حفلات التخرج</option>
@@ -670,6 +693,7 @@
                   <option value="شكر وثناء">شكر وثناء</option>
                   <option value="عزاء ومواساة">عزاء ومواساة</option>
                   <option value="أفراح الشفاء">أفراح الشفاء</option>
+                  <option value="أخرى" data-custom="true">خدمة أخرى — يرجى الوصف</option>
                 </select>
               </div>
               <div class="field">
@@ -690,19 +714,22 @@
                 <p class="field__error" data-error-for="order-phone"></p>
               </div>
               <div class="field">
-                <label for="order-deadline">تاريخ التسليم المطلوب</label>
+                <label for="order-deadline">تاريخ التسليم المطلوب <small>(اختياري)</small></label>
                 <input type="date" id="order-deadline" name="deadline">
+                <p class="field__error" data-error-for="order-deadline"></p>
               </div>
             </div>
             <div class="field">
-              <label for="order-details">تفاصيل المناسبة <span>*</span></label>
+              <label for="order-details" id="order-details-label">تفاصيل المناسبة <span>*</span></label>
               <textarea id="order-details" name="details" rows="5" placeholder="اسم صاحب المناسبة، وأهم التفاصيل والذكريات، والأسلوب الذي تحبه..." required></textarea>
+              <p class="field__hint" id="order-details-hint" hidden>اشرح الخدمة التي تريدها، والمناسبة، وما تحتاجه بالتفصيل. كلما كان الوصف أوضح، كان السعر والموعد أدق.</p>
               <p class="field__error" data-error-for="order-details"></p>
             </div>
             <label class="check">
               <input type="checkbox" id="order-urgent" name="urgent">
               <span>تسليم مستعجل خلال ٤٨ ساعة <small>(+ ٣٠٪)</small></span>
             </label>
+            <p class="order-price" id="order-price" aria-live="polite">السعر التقديري بعد خصم ٢٠٪: <strong>—</strong></p>
             <div class="order-form__foot">
               <button class="btn btn--solid btn--full" type="submit">جهّز طلب قصيدتي <span class="btn__arrow">←</span></button>
               <p class="form-note">لن يُرسل شيء تلقائيًا. بعد التجهيز تختار: واتساب أو إيميل أو رسالة خاصة. ويشمل كل طلب تعديلًا أول مجانيًا للأفكار فقط، دون تغيير الوزن أو القافية.</p>

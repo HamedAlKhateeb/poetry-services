@@ -119,13 +119,27 @@
     return urgent ? "مستعجل · ٤٨ ساعة" : "عادي · ٤ – ٦ أيام";
   }
 
+  function isCustomService(service) {
+    if (!service) return false;
+    const option = $$("#calc-service option").find((o) => o.value === service);
+    if (option) return option.dataset.custom === "true";
+    return service === "أخرى";
+  }
+
+  function serviceLabel(service) {
+    return isCustomService(service) ? "خدمة أخرى — حسب الوصف" : service;
+  }
+
   function priceFor(service, size, urgent) {
+    if (isCustomService(service)) {
+      return { custom: true, total: null, was: null, save: null };
+    }
     const base = serviceBases[service] || 0;
     const add = sizeAddons[String(size)] || 0;
     const multiplier = urgent ? 1.3 : 1;
     const total = Math.round((base + add) * multiplier);
     const was = Math.round(total / 0.8);
-    return { total, was, save: was - total };
+    return { custom: false, total, was, save: was - total };
   }
 
   /* ---------- toast ---------- */
@@ -151,6 +165,8 @@
   const receiptTotal = $("#receipt-total");
   const receipt = $(".receipt");
   const calcSubmit = $("#calc-submit");
+  const receiptNote = $("#receipt-note");
+  const DEFAULT_RECEIPT_NOTE = receiptNote ? receiptNote.textContent : "";
 
   function selectedCalcSize() {
     return calcSizes.find((input) => input.checked) || calcSizes[0];
@@ -166,14 +182,21 @@
     const size = selectedCalcSize();
     const delivery = selectedCalcDelivery();
     const urgent = delivery && delivery.value === "urgent";
-    const total = priceFor(service, size.value, urgent);
+    const quote = priceFor(service, size.value, urgent);
+    const custom = quote.custom;
 
-    if (receiptService) receiptService.textContent = service;
+    if (receiptService) receiptService.textContent = custom ? "خدمة أخرى" : service;
     if (receiptSize) receiptSize.textContent = size.dataset.label || sizeLabels[size.value] || size.value;
     if (receiptDelivery) receiptDelivery.textContent = deliveryLabel(urgent);
-    if (receiptWas) receiptWas.textContent = money(total.was);
-    if (receiptSave) receiptSave.textContent = money(total.save);
-    if (receiptTotal) receiptTotal.innerHTML = saNum(total.total) + " <small>ر.س</small>";
+    if (receiptWas) receiptWas.textContent = custom ? "حسب الطلب" : money(quote.was);
+    if (receiptSave) receiptSave.textContent = custom ? "يُحدَّد لاحقًا" : money(quote.save);
+    if (receiptTotal) receiptTotal.innerHTML = custom ? "حسب الطلب" : saNum(quote.total) + " <small>ر.س</small>";
+    if (receipt) receipt.classList.toggle("is-custom", custom);
+    if (receiptNote) {
+      receiptNote.textContent = custom
+        ? "السعر يُحدَّد بعد قراءة وصف الخدمة، ويُطبَّق خصم ٢٠٪ على السعر المتفق عليه. ويشمل الطلب تعديلًا أول مجانيًا للأفكار فقط؛ الوزن والقافية لا يُعدَّلان."
+        : DEFAULT_RECEIPT_NOTE;
+    }
 
     if (animate && receipt) {
       receipt.classList.remove("is-bumped");
@@ -207,8 +230,49 @@
   const sendEmail = $("#send-email");
   const sendGmail = $("#send-gmail");
   const orderCard = $(".order-card");
+  const orderPrice = $("#order-price");
+  const orderDetailsLabel = $("#order-details-label");
+  const orderDetailsHint = $("#order-details-hint");
+  const DEFAULT_DETAILS_LABEL = orderDetailsLabel ? orderDetailsLabel.innerHTML : "";
+  const DEFAULT_DETAILS_PLACEHOLDER = orderDetails ? orderDetails.placeholder : "";
   const ORDER_EMAIL = "hsmefh@gmail.com";
   const ORDER_WHATSAPP = "201005140086";
+
+  function updateOrderPrice() {
+    if (!orderPrice) return;
+    const service = orderService ? orderService.value : "";
+    const size = orderSize ? orderSize.value : "5";
+    const urgent = Boolean(orderUrgent && orderUrgent.checked);
+    const quote = priceFor(service, size, urgent);
+    if (quote.custom) {
+      orderPrice.innerHTML = "السعر: <strong>يُحدَّد بعد قراءة الوصف</strong>";
+      orderPrice.classList.add("is-custom");
+    } else {
+      orderPrice.innerHTML = "السعر التقديري بعد خصم ٢٠٪: <strong>" + money(quote.total) + "</strong>";
+      orderPrice.classList.remove("is-custom");
+    }
+  }
+
+  function updateCustomState() {
+    const custom = Boolean(orderService && isCustomService(orderService.value));
+    if (orderDetailsLabel) {
+      orderDetailsLabel.innerHTML = custom
+        ? 'وصف الخدمة والمناسبة <span>*</span>'
+        : DEFAULT_DETAILS_LABEL;
+    }
+    if (orderDetails) {
+      orderDetails.placeholder = custom
+        ? "اشرح الخدمة التي تحتاجها، والمناسبة، والجمهور، والأسلوب الذي تفضله..."
+        : DEFAULT_DETAILS_PLACEHOLDER;
+    }
+    if (orderDetailsHint) orderDetailsHint.hidden = !custom;
+    updateOrderPrice();
+  }
+
+  if (orderService) orderService.addEventListener("change", updateCustomState);
+  if (orderSize) orderSize.addEventListener("change", updateOrderPrice);
+  if (orderUrgent) orderUrgent.addEventListener("change", updateOrderPrice);
+  updateCustomState();
 
   if (orderDeadline) {
     const today = new Date();
@@ -236,7 +300,8 @@
     const service = orderService ? orderService.value : "";
     const size = orderSize ? orderSize.value : "5";
     const urgent = Boolean(orderUrgent && orderUrgent.checked);
-    const total = priceFor(service, size, urgent);
+    const quote = priceFor(service, size, urgent);
+    const custom = quote.custom;
     const deadline = orderDeadline && orderDeadline.value
       ? new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" }).format(new Date(orderDeadline.value + "T12:00:00"))
       : "غير محدد";
@@ -247,18 +312,20 @@
       "",
       "الاسم: " + (orderName ? orderName.value.trim() : ""),
       "وسيلة التواصل: " + (orderChannel ? orderChannel.value : ""),
-      "المعرّف أو الرابط: " + (orderHandle ? orderHandle.value.trim() : "")
+      "المعرّف أو الرابط: " + (orderHandle && orderHandle.value.trim() ? orderHandle.value.trim() : "غير مذكور")
     ];
     if (phone) lines.push("رقم الجوال: " + phone);
     lines.push(
-      "الخدمة: " + service,
+      "الخدمة: " + serviceLabel(service),
       "حجم القصيدة: " + (sizeLabels[size] || size),
       "التسليم: " + deliveryLabel(urgent),
-      "السعر التقديري بعد خصم ٢٠٪: " + money(total.total),
+      custom
+        ? "السعر: يُحدَّد بعد قراءة الوصف (خصم ٢٠٪ على السعر المتفق عليه)"
+        : "السعر التقديري بعد خصم ٢٠٪: " + money(quote.total),
       "تعديل أول مجاني (الأفكار فقط، دون الوزن والقافية): نعم",
       "تاريخ التسليم المطلوب: " + deadline,
       "",
-      "تفاصيل المناسبة:",
+      custom ? "وصف الخدمة والمناسبة:" : "تفاصيل المناسبة:",
       orderDetails ? orderDetails.value.trim() : "",
       "",
       "—",
@@ -271,8 +338,12 @@
     let firstInvalid = null;
     const checks = [
       { field: orderName, message: "اكتب اسمك أو اسم الجهة." },
-      { field: orderHandle, message: "اكتب معرّفك أو رابط حسابك." },
-      { field: orderDetails, message: "اكتب تفاصيل المناسبة حتى أفهم طلبك." }
+      {
+        field: orderDetails,
+        message: isCustomService(orderService ? orderService.value : "")
+          ? "اكتب وصف الخدمة والمناسبة."
+          : "اكتب تفاصيل المناسبة حتى أفهم طلبك."
+      }
     ];
 
     checks.forEach(({ field, message }) => {
@@ -296,6 +367,22 @@
       }
     }
 
+    if (orderDeadline) {
+      if (orderDeadline.value) {
+        const picked = new Date(orderDeadline.value + "T00:00:00");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (picked < today) {
+          setFieldError(orderDeadline, "اختر تاريخًا اليوم أو بعده.");
+          if (!firstInvalid) firstInvalid = orderDeadline;
+        } else {
+          setFieldError(orderDeadline, "");
+        }
+      } else {
+        setFieldError(orderDeadline, "");
+      }
+    }
+
     if (firstInvalid) {
       firstInvalid.focus({ preventScroll: false });
       showToast("أكمل الحقول المطلوبة أولًا.");
@@ -316,7 +403,7 @@
   }
 
   if (orderForm) {
-    [orderName, orderHandle, orderPhone, orderDetails].forEach((field) => {
+    [orderName, orderHandle, orderPhone, orderDetails, orderDeadline].forEach((field) => {
       if (!field) return;
       field.addEventListener("input", () => setFieldError(field, ""));
     });
@@ -387,6 +474,7 @@
       orderService.value = service;
       orderSize.value = size.value;
       orderUrgent.checked = Boolean(delivery && delivery.value === "urgent");
+      updateCustomState();
 
       if (orderCard) {
         orderCard.classList.remove("is-flash");
@@ -394,9 +482,11 @@
         orderCard.classList.add("is-flash");
       }
       $("#order").scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast("نُقل اختيارك إلى النموذج. أكمل التفاصيل.");
+      const custom = isCustomService(service);
+      showToast(custom ? "نُقل اختيارك. اكتب وصف الخدمة ليُحدَّد السعر." : "نُقل اختيارك إلى النموذج. أكمل التفاصيل.");
       window.setTimeout(() => {
-        if (orderName) orderName.focus({ preventScroll: true });
+        const target = custom && orderDetails ? orderDetails : orderName;
+        if (target) target.focus({ preventScroll: true });
       }, 650);
     });
   }
@@ -409,7 +499,11 @@
         orderService.value = service;
         orderSize.value = "5";
         orderUrgent.checked = false;
-        showToast("اخترت «" + service + "». أكمل التفاصيل.");
+        updateCustomState();
+        showToast(isCustomService(service) ? "صف الخدمة التي تريدها وسأحدد السعر." : "اخترت «" + service + "». أكمل التفاصيل.");
+        if (isCustomService(service) && orderDetails) {
+          window.setTimeout(() => orderDetails.focus({ preventScroll: true }), 650);
+        }
       }
     });
   });
@@ -425,19 +519,22 @@
     });
   });
 
-  /* ---------- hide the stamp over the order form ---------- */
-  const orderSection = $("#order");
+  /* ---------- hide the stamp over pricing + order ---------- */
+  const stampSections = [$("#pricing"), $("#order")].filter(Boolean);
   const stamp = $(".site-stamp");
-  if (orderSection && stamp && "IntersectionObserver" in window) {
+  if (stampSections.length && stamp && "IntersectionObserver" in window) {
+    const visibleSections = new Set();
     const stampObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          stamp.classList.toggle("is-hidden", entry.isIntersecting);
+          if (entry.isIntersecting) visibleSections.add(entry.target);
+          else visibleSections.delete(entry.target);
         });
+        stamp.classList.toggle("is-hidden", visibleSections.size > 0);
       },
       { threshold: 0.06 }
     );
-    stampObserver.observe(orderSection);
+    stampSections.forEach((section) => stampObserver.observe(section));
   }
 
   /* ---------- back to top ---------- */
