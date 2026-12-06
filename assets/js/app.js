@@ -385,9 +385,23 @@
     });
   });
 
+  /* ---------- hide the stamp over the order form ---------- */
+  const orderSection = $("#order");
+  const stamp = $(".site-stamp");
+  if (orderSection && stamp && "IntersectionObserver" in window) {
+    const stampObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          stamp.classList.toggle("is-hidden", entry.isIntersecting);
+        });
+      },
+      { threshold: 0.06 }
+    );
+    stampObserver.observe(orderSection);
+  }
+
   /* ---------- back to top ---------- */
-  const toTop = $("#to-top");
-  function onScrollTop() {
+  const toTop = $("#to-top");  function onScrollTop() {
     if (!toTop) return;
     toTop.hidden = window.scrollY < 560;
   }

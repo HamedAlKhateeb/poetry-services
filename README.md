@@ -1,5 +1,7 @@
 # حامد الخطيب — شعرٌ على المقاس
 
+الموقع: <https://hamedalkhateeb.github.io/poetry-services/>
+
 موقع تعريفي عربي (RTL) لخدمات الكتابة الشعرية للمناسبات، مبني كصفحة ثابتة واحدة بلا أي أدوات بناء أو اعتماديات.
 
 ## المحتويات
@@ -46,6 +48,7 @@ const sizeAddons = { "5": 0, "10": 100, "15": 180, "20": 260 };
 
 ```bash
 git init
+git branch -M main
 git add .
 git commit -m "Initial poetry services site"
 gh repo create poetry-services --public --source=. --remote=origin --push

@@ -259,7 +259,7 @@ legend { padding: 0; }
   color: var(--ink-2);
   font-family: var(--font-ui);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   transition: background .18s ease, color .18s ease;
 }
@@ -1522,6 +1522,8 @@ section[id] { scroll-margin-top: 96px; }
 }
 .order-card__intro {
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 34px;
   background:
     radial-gradient(400px 260px at 85% 10%, rgba(231, 199, 107, .16), transparent 70%),
@@ -1548,6 +1550,17 @@ section[id] { scroll-margin-top: 96px; }
 .order-points span { color: var(--gold-2); font-size: 11px; }
 .order-card__contact { position: relative; z-index: 1; }
 .order-card__contact > span { display: block; margin-bottom: 8px; color: color-mix(in srgb, var(--panel-ink) 62%, transparent); font-family: var(--font-ui); font-size: 10px; font-weight: 600; }
+.order-card__quote {
+  position: relative;
+  z-index: 1;
+  margin: auto 0 0;
+  padding-top: 30px;
+  border-top: 1px solid color-mix(in srgb, var(--panel-ink) 18%, transparent);
+  color: color-mix(in srgb, var(--panel-ink) 76%, transparent);
+  font-family: var(--font-poetry);
+  font-size: 1.05rem;
+  line-height: 2;
+}
 .order-form { padding: 30px 32px 32px; }
 .order-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field { margin-bottom: 14px; }
@@ -1692,9 +1705,15 @@ section[id] { scroll-margin-top: 96px; }
   place-items: center;
   text-decoration: none;
   filter: drop-shadow(3px 4px 0 rgba(27, 26, 22, .22));
-  transition: transform .2s var(--ease);
+  transition: transform .2s var(--ease), opacity .25s ease, visibility .25s ease;
 }
 .site-stamp:hover { transform: scale(1.05) rotate(-2deg); }
+.site-stamp.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.86);
+  pointer-events: none;
+}
 .site-stamp__ring {
   position: absolute;
   inset: 0;
@@ -1774,6 +1793,20 @@ section[id] { scroll-margin-top: 96px; }
   transition: opacity .2s ease, transform .2s ease;
 }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- dark-mode contrast fixes ---------- */
+[data-theme="dark"] .site-header .brand__seal,
+[data-theme="dark"] .btn--solid,
+[data-theme="dark"] .book__spine,
+[data-theme="dark"] .discount-tag,
+[data-theme="dark"] .poem-card__band,
+[data-theme="dark"] .hero__note span { color: #1b1a16; }
+[data-theme="dark"] .discount-tag strong,
+[data-theme="dark"] .poem-card__band span:last-child { color: #5a4a12; }
+[data-theme="dark"] .faq-item[open] summary::after,
+[data-theme="dark"] .socials a:hover,
+[data-theme="dark"] .to-top:hover { color: #1b1a16; }
+[data-theme="dark"] .nav a { color: var(--ink); }
 
 /* ---------- reveal ---------- */
 .js .reveal {
@@ -1930,10 +1963,11 @@ section[id] { scroll-margin-top: 96px; }
   .portrait { max-width: 200px; }
   .footer__grid { grid-template-columns: 1fr; gap: 24px; }
   .footer__brand, .footer__col--note { grid-column: auto; }
-  .site-stamp { width: 78px; height: 78px; }
-  .site-stamp__center { width: 48px; height: 48px; }
-  .site-stamp__center strong { font-size: 16px; }
-  .stamp-text { font-size: 7px; }
+  .site-stamp { width: 64px; height: 64px; left: 10px; bottom: 10px; pointer-events: none; }
+  .site-stamp__center { width: 42px; height: 42px; }
+  .site-stamp__center strong { font-size: 15px; }
+  .site-stamp__center small { font-size: 6.5px; }
+  .stamp-text { display: none; }
 }
 
 /* ---------- reduced motion ---------- */
